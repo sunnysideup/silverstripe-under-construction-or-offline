@@ -198,7 +198,7 @@ class SiteConfigExtension extends Extension
         $this->getUnderConstructionCalculatedValues()->CreateFiles();
     }
 
-    public function requireDefaultRecords()
+    public function onRequireDefaultRecords()
     {
         if (!Director::is_cli()) {
             $this->getUnderConstructionCalculatedValues()->CreateDirAndTest();

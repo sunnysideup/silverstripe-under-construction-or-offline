@@ -2,29 +2,24 @@
 
 namespace Sunnysideup\UnderConstruction\Api;
 
-use SilverStripe\Assets\Image;
-
+use SilverStripe\Model\ModelData;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Control\Controller;
 
 use SilverStripe\Control\Director;
 
 use SilverStripe\Core\Config\Config;
-
-
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\SiteConfig\SiteConfig;
-
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
 use SilverStripe\View\SSViewer;
-use SilverStripe\View\ViewableData;
 
 
 use Sunnysideup\UnderConstruction\Tasks\GoOffline;
 
 use Sunnysideup\UnderConstruction\Tasks\GoOnline;
 
-class CalculatedValues extends ViewableData
+class CalculatedValues extends ModelData
 {
     /**
      * @var string

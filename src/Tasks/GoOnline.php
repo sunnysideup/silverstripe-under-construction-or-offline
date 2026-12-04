@@ -2,6 +2,9 @@
 
 namespace Sunnysideup\UnderConstruction\Tasks;
 
+use SilverStripe\Control\HTTPRequest;
+use ReflectionException;
+
 class GoOnline extends GoOffline
 {
     protected $title = 'Go Online / End Under Construction Period';
@@ -9,15 +12,15 @@ class GoOnline extends GoOffline
     private static $segment = 'go-online-or-finish-construction';
 
     /**
-     * @param \SilverStripe\Control\HTTPRequest $request
-     * @throws \ReflectionException
+     * @param HTTPRequest $request
+     * @throws ReflectionException
      */
     public function run($request)
     {
         $path = $this->getHtAccessPath();
         $currentContent = file_get_contents($path);
         $contentToRemove = $this->getHtAccessContent();
-        if (strpos($currentContent, $contentToRemove) !== false) {
+        if (str_contains($currentContent, $contentToRemove)) {
             $currentContent = str_replace($contentToRemove, '', $currentContent);
             $currentContent = str_replace($contentToRemove, '', $currentContent);
             $currentContent = str_replace($contentToRemove, '', $currentContent);

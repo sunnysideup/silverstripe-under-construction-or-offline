@@ -2,6 +2,8 @@
 
 namespace Sunnysideup\UnderConstruction\Tasks;
 
+use SilverStripe\Control\HTTPRequest;
+use ReflectionException;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\SiteConfig\SiteConfig;
 
@@ -14,8 +16,8 @@ class GoOffline extends BuildTask
     private static $segment = 'go-offline-or-under-construction';
 
     /**
-     * @param \SilverStripe\Control\HTTPRequest $request
-     * @throws \ReflectionException
+     * @param HTTPRequest $request
+     * @throws ReflectionException
      */
     public function run($request)
     {
@@ -23,7 +25,7 @@ class GoOffline extends BuildTask
             $path = $this->getHtAccessPath();
             $currentContent = file_get_contents($path);
             $contentToAdd = $this->getHtAccessContent();
-            if (strpos($currentContent, $contentToAdd) === false) {
+            if (!str_contains($currentContent, $contentToAdd)) {
                 $currentContent = $contentToAdd . $currentContent;
             }
             file_put_contents($path, $currentContent);

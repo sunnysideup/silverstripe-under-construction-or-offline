@@ -13,7 +13,9 @@
     "save my ass"
   ],
   "require": {
-    "silverstripe/framework": "^6.0"
+    "silverstripe/framework": "^6.0",
+    "silverstripe/siteconfig": "^6.0",
+    "silverstripe/asset-admin": "^6.0"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,

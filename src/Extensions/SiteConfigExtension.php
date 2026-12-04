@@ -185,7 +185,7 @@ class SiteConfigExtension extends Extension
                     $task = Injector::inst()->get(GoOnline::class);
                 }
                 if ($task) {
-                    $this->getOwner()->UnderConstructionOutcome = $task->run(null);
+                    $this->getOwner()->UnderConstructionOutcome = $task->performAction();
                     $this->getOwner()->write();
                 }
             }

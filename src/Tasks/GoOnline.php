@@ -5,8 +5,6 @@ namespace Sunnysideup\UnderConstruction\Tasks;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Command\Command;
-use SilverStripe\Control\HTTPRequest;
-use ReflectionException;
 
 class GoOnline extends GoOffline
 {
@@ -15,10 +13,8 @@ class GoOnline extends GoOffline
     protected static string $commandName = 'go-online-or-finish-construction';
 
     /**
-     * @param HTTPRequest $request
-     * @throws ReflectionException
      */
-    protected function execute(InputInterface $input, PolyOutput $output): int
+    public function performAction(): string
     {
         $path = $this->getHtAccessPath();
         $currentContent = file_get_contents($path);
@@ -29,7 +25,6 @@ class GoOnline extends GoOffline
             $currentContent = str_replace($contentToRemove, '', $currentContent);
         }
         file_put_contents($path, $currentContent);
-        return 'Your site is now offline.';
-        return Command::SUCCESS;
+        return 'Your site is now online.';
     }
 }

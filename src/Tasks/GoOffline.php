@@ -5,8 +5,6 @@ namespace Sunnysideup\UnderConstruction\Tasks;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Command\Command;
-use SilverStripe\Control\HTTPRequest;
-use ReflectionException;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\SiteConfig\SiteConfig;
 
@@ -19,10 +17,15 @@ class GoOffline extends BuildTask
     protected static string $commandName = 'go-offline-or-under-construction';
 
     /**
-     * @param HTTPRequest $request
-     * @throws ReflectionException
      */
     protected function execute(InputInterface $input, PolyOutput $output): int
+    {
+        $output->writeln($this->performAction());
+
+        return Command::SUCCESS;
+    }
+
+    public function performAction(): string
     {
         if ($this->isReady()) {
             $path = $this->getHtAccessPath();
@@ -36,7 +39,6 @@ class GoOffline extends BuildTask
             return 'Your site is now offline.';
         }
         return 'Your site is not ready to go offline.';
-        return Command::SUCCESS;
     }
 
     protected function getHtAccessPath(): string

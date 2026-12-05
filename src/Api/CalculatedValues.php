@@ -2,39 +2,28 @@
 
 namespace Sunnysideup\UnderConstruction\Api;
 
-use SilverStripe\Assets\Image;
-
+use SilverStripe\Model\ModelData;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Control\Controller;
 
 use SilverStripe\Control\Director;
 
 use SilverStripe\Core\Config\Config;
-
-
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\SiteConfig\SiteConfig;
-
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
 use SilverStripe\View\SSViewer;
-use SilverStripe\View\ViewableData;
 
 
 use Sunnysideup\UnderConstruction\Tasks\GoOffline;
 
 use Sunnysideup\UnderConstruction\Tasks\GoOnline;
 
-class CalculatedValues extends ViewableData
+class CalculatedValues extends ModelData
 {
-    /**
-     * @var string
-     */
-    private const UNDER_CONSTRUCTION_FOLDER_NAME = 'offline';
+    private const string UNDER_CONSTRUCTION_FOLDER_NAME = 'offline';
 
-    /**
-     * @var string
-     */
-    private const UNDER_CONSTRUCTION_FILE_NAME = 'offline.php';
+    private const string UNDER_CONSTRUCTION_FILE_NAME = 'offline.php';
 
     protected $sc;
 
@@ -70,12 +59,12 @@ class CalculatedValues extends ViewableData
 
     public static function go_offline_link(): string
     {
-        return '/dev/tasks/' . Config::inst()->get(GoOffline::class, 'segment');
+        return '/dev/tasks/' . GoOffline::getName();
     }
 
     public static function go_online_link(): string
     {
-        return '/dev/tasks/' . Config::inst()->get(GoOnline::class, 'segment');
+        return '/dev/tasks/' . GoOnline::getName();
     }
 
     public function getSiteConfig(): SiteConfig

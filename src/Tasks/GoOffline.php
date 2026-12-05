@@ -2,35 +2,40 @@
 
 namespace Sunnysideup\UnderConstruction\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
+use ReflectionException;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\SiteConfig\SiteConfig;
 
 class GoOffline extends BuildTask
 {
-    protected $title = 'Go Offline / Start Under Construction';
+    protected string $title = 'Go Offline / Start Under Construction';
 
-    protected $description = 'Careful - makes the site inaccessible for everyone except you.  Risky action!';
+    protected static string $description = 'Careful - makes the site inaccessible for everyone except you.  Risky action!';
 
-    private static $segment = 'go-offline-or-under-construction';
+    protected static string $commandName = 'go-offline-or-under-construction';
 
     /**
-     * @param \SilverStripe\Control\HTTPRequest $request
-     * @throws \ReflectionException
+     * @throws ReflectionException
      */
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         if ($this->isReady()) {
             $path = $this->getHtAccessPath();
             $currentContent = file_get_contents($path);
             $contentToAdd = $this->getHtAccessContent();
-            if (strpos($currentContent, $contentToAdd) === false) {
+            if (!str_contains($currentContent, $contentToAdd)) {
                 $currentContent = $contentToAdd . $currentContent;
             }
             file_put_contents($path, $currentContent);
 
-            return 'Your site is now offline.';
+            $output->writeln('Your site is now offline.');
+            return Command::SUCCESS;
         }
-        return 'Your site is not ready to go offline.';
+        $output->writeln('Your site is not ready to go offline.');
+        return Command::FAILURE;
     }
 
     protected function getHtAccessPath(): string

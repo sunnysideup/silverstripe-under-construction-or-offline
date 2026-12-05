@@ -5,6 +5,9 @@ namespace Sunnysideup\UnderConstruction\Extensions;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Image;
 use SilverStripe\Control\Controller;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
@@ -16,8 +19,6 @@ use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\OptionsetField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\TextField;
-
-
 use SilverStripe\ORM\DataExtension;
 use SilverStripe\ORM\FieldType\DBField;
 use Sunnysideup\UnderConstruction\Api\CalculatedValues;
@@ -120,7 +121,7 @@ class SiteConfigExtension extends DataExtension
 
             ]
         );
-        if ($this->owner->UnderConstructionOnOff === 'Offline') {
+        if ($this->getOwner()->UnderConstructionOnOff === 'Offline') {
             $fields->replaceField(
                 'UnderConstructionExcludedIps',
                 ReadonlyField::create('UnderConstructionExcludedIps', 'Allowed IP Addresses')
@@ -152,26 +153,24 @@ class SiteConfigExtension extends DataExtension
 
     public function getUnderConstructionCalculatedValues(): CalculatedValues
     {
-        if ($this->underConstructionCalculatedValues === null) {
-            $this->underConstructionCalculatedValues = CalculatedValues::create($this->owner);
-        }
+        $this->underConstructionCalculatedValues ??= CalculatedValues::create($this->getOwner());
         return $this->underConstructionCalculatedValues;
     }
 
     public function onBeforeWrite()
     {
         $currentController = @Controller::curr();
-        if ($currentController && $currentController->getRequest()) {
+        if ($currentController instanceof Controller && $currentController->getRequest()) {
             $currentIp = $currentController->getRequest()->getIp();
-            $array = explode(',', (string) $this->owner->UnderConstructionExcludedIps);
-            $array = array_map('trim', $array);
+            $array = explode(',', (string) $this->getOwner()->UnderConstructionExcludedIps);
+            $array = array_map(trim(...), $array);
             $array = array_filter($array);
             if ($currentIp) {
                 if (!in_array($currentIp, $array, true)) {
                     $array[] = $currentIp;
                 }
             }
-            $this->owner->UnderConstructionExcludedIps = implode(', ', $array);
+            $this->getOwner()->UnderConstructionExcludedIps = implode(', ', $array);
         }
     }
 
@@ -181,20 +180,22 @@ class SiteConfigExtension extends DataExtension
             ++self::$loop_count;
             $this->CreateFiles();
             // 2 = only real changes.
-            if ($this->owner->isChanged('UnderConstructionOnOff', 2)) {
+            if ($this->getOwner()->isChanged('UnderConstructionOnOff', 2)) {
                 $task = null;
-                if ($this->owner->UnderConstructionOnOff === 'Offline') {
+                if ($this->getOwner()->UnderConstructionOnOff === 'Offline') {
                     $task = Injector::inst()->get(GoOffline::class);
-                } elseif ($this->owner->UnderConstructionOnOff === 'Online') {
+                } elseif ($this->getOwner()->UnderConstructionOnOff === 'Online') {
                     $task = Injector::inst()->get(GoOnline::class);
                 }
                 if ($task) {
-                    $this->owner->UnderConstructionOutcome = $task->run(null);
-                    $this->owner->write();
+                    $output = new BufferedOutput();
+                    $task->run(new ArrayInput([]), new PolyOutput(PolyOutput::FORMAT_ANSI, PolyOutput::VERBOSITY_NORMAL, $output));
+                    $this->getOwner()->UnderConstructionOutcome = trim($output->fetch());
+                    $this->getOwner()->write();
                 }
             }
         }
-        register_shutdown_function([$this->owner, 'CreateFiles']);
+        register_shutdown_function([$this->getOwner(), 'CreateFiles']);
     }
 
     public function CreateFiles()

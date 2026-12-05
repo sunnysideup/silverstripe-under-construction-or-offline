@@ -157,7 +157,7 @@ class SiteConfigExtension extends Extension
     public function onBeforeWrite()
     {
         $currentController = @Controller::curr();
-        if ($currentController && $currentController->getRequest()) {
+        if ($currentController instanceof Controller && $currentController->getRequest()) {
             $currentIp = $currentController->getRequest()->getIp();
             $array = explode(',', (string) $this->getOwner()->UnderConstructionExcludedIps);
             $array = array_map(trim(...), $array);
@@ -198,7 +198,7 @@ class SiteConfigExtension extends Extension
         $this->getUnderConstructionCalculatedValues()->CreateFiles();
     }
 
-    public function requireDefaultRecords()
+    public function onRequireDefaultRecords()
     {
         if (!Director::is_cli()) {
             $this->getUnderConstructionCalculatedValues()->CreateDirAndTest();

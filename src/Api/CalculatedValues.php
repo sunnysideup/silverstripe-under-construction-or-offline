@@ -21,15 +21,9 @@ use Sunnysideup\UnderConstruction\Tasks\GoOnline;
 
 class CalculatedValues extends ModelData
 {
-    /**
-     * @var string
-     */
-    private const UNDER_CONSTRUCTION_FOLDER_NAME = 'offline';
+    private const string UNDER_CONSTRUCTION_FOLDER_NAME = 'offline';
 
-    /**
-     * @var string
-     */
-    private const UNDER_CONSTRUCTION_FILE_NAME = 'offline.php';
+    private const string UNDER_CONSTRUCTION_FILE_NAME = 'offline.php';
 
     protected $sc;
 

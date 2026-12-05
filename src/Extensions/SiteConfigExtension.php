@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\UnderConstruction\Extensions;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Image;
 use SilverStripe\Control\Controller;
@@ -19,7 +20,6 @@ use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\OptionsetField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\TextField;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\ORM\FieldType\DBField;
 use Sunnysideup\UnderConstruction\Api\CalculatedValues;
 
@@ -27,7 +27,7 @@ use Sunnysideup\UnderConstruction\Tasks\GoOffline;
 
 use Sunnysideup\UnderConstruction\Tasks\GoOnline;
 
-class SiteConfigExtension extends DataExtension
+class SiteConfigExtension extends Extension
 {
     protected static $loop_count = 0;
 
@@ -189,7 +189,7 @@ class SiteConfigExtension extends DataExtension
                 }
                 if ($task) {
                     $output = new BufferedOutput();
-                    $task->run(new ArrayInput([]), new PolyOutput(PolyOutput::FORMAT_ANSI, PolyOutput::VERBOSITY_NORMAL, $output));
+                    $task->run(new ArrayInput([]), new PolyOutput(PolyOutput::FORMAT_ANSI, PolyOutput::VERBOSITY_NORMAL, false, $output));
                     $this->getOwner()->UnderConstructionOutcome = trim($output->fetch());
                     $this->getOwner()->write();
                 }
@@ -203,7 +203,7 @@ class SiteConfigExtension extends DataExtension
         $this->getUnderConstructionCalculatedValues()->CreateFiles();
     }
 
-    public function requireDefaultRecords()
+    public function onRequireDefaultRecords()
     {
         if (!Director::is_cli()) {
             $this->getUnderConstructionCalculatedValues()->CreateDirAndTest();

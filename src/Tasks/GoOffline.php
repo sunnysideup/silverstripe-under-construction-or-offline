@@ -35,7 +35,7 @@ class GoOffline extends BuildTask
             return Command::SUCCESS;
         }
         $output->writeln('Your site is not ready to go offline.');
-        return Command::FAILURE;
+        return Command::SUCCESS;
     }
 
     protected function getHtAccessPath(): string

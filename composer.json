@@ -13,7 +13,10 @@
     "save my ass"
   ],
   "require": {
-    "silverstripe/framework": "^4.0 || ^5.0"
+    "php": "^8.3",
+    "silverstripe/framework": "^6",
+    "silverstripe/siteconfig": "^6",
+    "silverstripe/asset-admin": "^3"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
